@@ -66,5 +66,21 @@ test('registers the service worker and creates the current cache', async ({ page
   });
 
   expect(result.scriptURL).toBe('http://127.0.0.1:8000/service-worker.js');
-  expect(result.cacheKeys).toContain('jvt-cache-v6');
+  expect(result.cacheKeys).toContain('jvt-cache-v7');
+});
+
+test('loads the cached app shell while offline', async ({ page, context }) => {
+  await waitForHome(page);
+  await page.waitForFunction(() => navigator.serviceWorker.controller);
+
+  await context.setOffline(true);
+  await page.reload();
+
+  await expect(page.locator('#home-card')).toBeVisible({ timeout: 5_000 });
+  await expect(page).toHaveTitle("Jehovah's View of Time - Enhanced");
+
+  await page.locator('#home-age-btn').click();
+  await page.locator('#age').fill('41.656');
+  await page.locator('#age-calc-btn').click();
+  await expect(page.locator('#result')).toHaveText('1 hour 0 minutes', { timeout: 3_000 });
 });

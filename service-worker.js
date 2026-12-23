@@ -1,4 +1,4 @@
-const CACHE_NAME = "jvt-cache-v6";
+const CACHE_NAME = "jvt-cache-v7";
 const CORE_ASSETS = [
   "./",
   "./index.html",
@@ -34,7 +34,7 @@ self.addEventListener("fetch", (event) => {
   }
   if (url.origin !== location.origin) return;
 
-  // For navigations/HTML, try network first, fall back to offline page
+  // For navigations/HTML, try network first, then the cached app shell
   const accept = request.headers.get("accept") || "";
   const isHTML = request.mode === "navigate" || accept.includes("text/html");
   if (isHTML) {
@@ -45,7 +45,10 @@ self.addEventListener("fetch", (event) => {
           caches.open(CACHE_NAME).then((cache) => cache.put(request, copy));
           return resp;
         })
-        .catch(() => caches.match("./offline.html"))
+        .catch(async () => {
+          const appShell = await caches.match("./index.html");
+          return appShell || caches.match("./offline.html");
+        })
     );
     return;
   }
