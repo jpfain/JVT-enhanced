@@ -30,8 +30,8 @@
   <link rel="icon" sizes="512x512" href="icons/icon-512.png">
   <link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png">
   <link rel="icon" type="image/png" sizes="16x16" href="icons/favicon-16.png">
-  <link rel="preload" href="styles.css" as="style" onload="this.rel='stylesheet'">
-  <link rel="stylesheet" href="styles.css">
+  <link rel="preload" href="styles.css?v=10" as="style" onload="this.rel='stylesheet'">
+  <link rel="stylesheet" href="styles.css?v=10">
 </head>
 
 <body>
@@ -82,6 +82,11 @@
     <div id="output-area">
       <span id="label"></span>
       <div id="result" aria-live="polite"></div>
+      <div id="age-result-actions" class="result-actions hidden">
+        <button type="button" id="age-copy-btn">Copy result</button>
+        <button type="button" id="age-share-btn">Share result</button>
+        <div id="age-result-status" class="result-status" aria-live="polite"></div>
+      </div>
       <p class="result-note"><i>2 Peter 3:8 "...one day is with Jehovah as a thousand years and a thousand years as one day."</i></p>
     </div>
     <div class="mt-16">
@@ -150,6 +155,11 @@
     aria-live="polite"
     class="ratio"
   ></div>
+  <div id="bce-result-actions" class="result-actions hidden">
+    <button type="button" id="bce-copy-btn">Copy result</button>
+    <button type="button" id="bce-share-btn">Share result</button>
+    <div id="bce-result-status" class="result-status" aria-live="polite"></div>
+  </div>
   <p class="result-note"><i>2 Peter 3:8 "...one day is with Jehovah as a thousand years and a thousand years as one day."</i></p>
   <div class="mt-16">
     <button class="nav-btn" id="bce-home-btn">Return to Home Screen</button>
@@ -173,6 +183,9 @@
   <!-- Info Modal -->
   <div id="infoModal" role="dialog" aria-modal="true" aria-labelledby="infoTitle" aria-hidden="true">
     <div class="modal-card">
+      <div class="modal-close-bar">
+        <button type="button" id="modal-close-btn">Close</button>
+      </div>
       <h3 id="infoTitle">Time Explained</h3>
       <h4>What Is Time?</h4>
       <p>What is time? The Bible speaks of time as a reality but does not define it. For centuries, humans have tried unsuccessfully to explain it. Although time is universally accepted, no one can definitively say what it is. Scientists have proposed countless theories. The late Albert Einstein once described time as “the distance between two events.”</p>
@@ -211,13 +224,15 @@
         
       </p>
 
-      <button id="modal-close-btn">Return to Home Screen</button>
     </div>
   </div>
 
   <!-- Article Summary Modal -->
   <div id="articleModal1" role="dialog" aria-modal="true" aria-labelledby="articleTitle1" aria-hidden="true">
     <div class="modal-card">
+      <div class="modal-close-bar">
+        <button type="button" id="article-close-btn-1">Close</button>
+      </div>
       <h3 id="articleTitle1">“Trust in Jehovah —<br>
         The God of Times and Seasons”
       </h3>
@@ -232,15 +247,17 @@
 
       <p>4 Precise timing can be observed in the world of biology. The life cycles of many plants and animals are regulated by internal clocks. Many birds instinctively know when to begin their migration. (Jer. 8:7) Humans too have internal clocks, usually governed by the 24-hour cycle of day and night. After a traveler crosses several time zones by airplane, it may take days for his body to reset these clocks. Truly, the many examples of timing manifest in creation demonstrate the power and wisdom of the God of “times and seasons.” (Read Psalm 104:24.) Yes, the Great Timekeeper is all-wise and all-powerful. We can have faith that he is able to accomplish what he wills!</p>
 
-      <button id="article-close-btn-1">Close</button>
     </div>
   </div>
 
+  <div id="connection-status" class="connection-status hidden" role="status" aria-live="polite">
+    Offline — calculations still work.
+  </div>
   <div class="footer-watermark" id="footer-watermark">Jehovah’s View of Time · v2.0.0</div>
 
   <!-- Optional Install button (shown on Chrome/Edge when eligible) -->
   <button id="install-btn" class="nav-btn hidden" aria-label="Install app">Install App</button>
 
-  <script src="app.js"></script>
+  <script src="app.js?v=10"></script>
 </body>
 </html>

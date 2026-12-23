@@ -59,6 +59,63 @@ function parseNumericInput(value, allowDecimals) {
   return { valid: true, empty: false, value: number };
 }
 
+function setResultActionsVisible(id, visible) {
+  const actions = document.getElementById(id);
+  if (!actions) return;
+  actions.classList.toggle('hidden', !visible);
+}
+
+function clearResultStatus(id) {
+  const status = document.getElementById(id);
+  if (status) status.textContent = '';
+}
+
+async function copyText(text) {
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    await navigator.clipboard.writeText(text);
+    return;
+  }
+
+  const temporaryInput = document.createElement('textarea');
+  temporaryInput.value = text;
+  temporaryInput.setAttribute('readonly', '');
+  temporaryInput.style.position = 'fixed';
+  temporaryInput.style.opacity = '0';
+  document.body.appendChild(temporaryInput);
+  temporaryInput.select();
+  const copied = document.execCommand('copy');
+  document.body.removeChild(temporaryInput);
+  if (!copied) throw new Error('Clipboard copy failed');
+}
+
+async function copyOrShareResult(text, statusId, share = false) {
+  const status = document.getElementById(statusId);
+  if (!status) return;
+
+  try {
+    if (share && navigator.share) {
+      await navigator.share({
+        title: "Jehovah’s View of Time",
+        text
+      });
+      status.textContent = 'Result shared.';
+      return;
+    }
+    await copyText(text);
+    status.textContent = 'Result copied to clipboard.';
+  } catch (error) {
+    status.textContent = share
+      ? 'Sharing unavailable. Please try Copy result.'
+      : 'Copy unavailable on this device.';
+  }
+}
+
+function updateConnectionStatus() {
+  const status = document.getElementById('connection-status');
+  if (!status) return;
+  status.classList.toggle('hidden', navigator.onLine);
+}
+
 // Splash
 window.addEventListener('load', () => {
   setTimeout(() => {
@@ -125,6 +182,8 @@ function convert() {
     ageInput.setAttribute('aria-invalid', 'true');
     ageInput.classList.add('input-error');
     ageInput.focus();
+    setResultActionsVisible('age-result-actions', false);
+    clearResultStatus('age-result-status');
     return;
   }
   if (!parsed.valid) {
@@ -133,6 +192,8 @@ function convert() {
     ageInput.setAttribute('aria-invalid', 'true');
     ageInput.classList.add('input-error');
     ageInput.focus();
+    setResultActionsVisible('age-result-actions', false);
+    clearResultStatus('age-result-status');
     return;
   }
   if (parsed.value < 0) {
@@ -141,6 +202,8 @@ function convert() {
     ageInput.setAttribute('aria-invalid', 'true');
     ageInput.classList.add('input-error');
     ageInput.focus();
+    setResultActionsVisible('age-result-actions', false);
+    clearResultStatus('age-result-status');
     return;
   }
 
@@ -151,11 +214,15 @@ function convert() {
     ageInput.setAttribute('aria-invalid', 'true');
     ageInput.classList.add('input-error');
     ageInput.focus();
+    setResultActionsVisible('age-result-actions', false);
+    clearResultStatus('age-result-status');
     return;
   }
   err.textContent = '';
   ageInput.removeAttribute('aria-invalid');
   ageInput.classList.remove('input-error');
+  setResultActionsVisible('age-result-actions', false);
+  clearResultStatus('age-result-status');
 
   const labelEl = document.getElementById('label');
   const r = document.getElementById('result');
@@ -164,6 +231,8 @@ function convert() {
 
   labelEl.textContent = "Your age in Jehovah's eyes:";
   r.textContent = result.output;
+  setResultActionsVisible('age-result-actions', true);
+  clearResultStatus('age-result-status');
 
   // Start from a faded, slightly lowered state
   labelEl.style.opacity = '0';
@@ -204,6 +273,8 @@ function resetForm() {
   if (ageInput) ageInput.value = '';
   if (labelEl) labelEl.textContent = '';
   if (resultEl) resultEl.textContent = '';
+  setResultActionsVisible('age-result-actions', false);
+  clearResultStatus('age-result-status');
   if (resetBtn) resetBtn.style.display = 'none';
   if (calcBtn) calcBtn.style.display = 'inline-block';
 }
@@ -274,6 +345,8 @@ function calculateYears() {
     yearInput.classList.add('input-error');
     yearInput.setAttribute('aria-invalid', 'true');
     yearInput.focus();
+    setResultActionsVisible('bce-result-actions', false);
+    clearResultStatus('bce-result-status');
     return;
   }
   const year = parsed.value;
@@ -284,6 +357,8 @@ function calculateYears() {
     yearInput.classList.add('input-error');
     yearInput.setAttribute('aria-invalid', 'true');
     yearInput.focus();
+    setResultActionsVisible('bce-result-actions', false);
+    clearResultStatus('bce-result-status');
     return;
   }
   yearInput.classList.remove('input-error');
@@ -310,6 +385,8 @@ function calculateYears() {
     Object.assign(document.createElement('strong'), { textContent: formatted }),
     document.createTextNode('.')
   );
+  setResultActionsVisible('bce-result-actions', true);
+  clearResultStatus('bce-result-status');
 
   const labelEl = document.querySelector('#bce-card .result-label');
 
@@ -350,6 +427,8 @@ function resetFormBCE() {
   if (yearInput) yearInput.value='';
   document.getElementById('resultBCE').textContent='';
   document.getElementById('ratio').textContent='';
+  setResultActionsVisible('bce-result-actions', false);
+  clearResultStatus('bce-result-status');
   const preset = document.getElementById('presetYears');
   if (preset) preset.selectedIndex = 0;
   document.getElementById('calcBtn').style.display='inline-block';
@@ -605,6 +684,10 @@ window.addEventListener('DOMContentLoaded', () => {
   const byId = (id) => document.getElementById(id);
   const on = (el, ev, fn) => { if (el) el.addEventListener(ev, fn); };
 
+  updateConnectionStatus();
+  window.addEventListener('online', updateConnectionStatus);
+  window.addEventListener('offline', updateConnectionStatus);
+
   // Input clear buttons
   const ageClear = byId('age-clear');
   const yearClear = byId('year-clear');
@@ -663,9 +746,21 @@ window.addEventListener('DOMContentLoaded', () => {
       if (err) err.textContent = '';
       ageInput.removeAttribute('aria-invalid');
       ageInput.classList.remove('input-error');
+      setResultActionsVisible('age-result-actions', false);
+      clearResultStatus('age-result-status');
     });
   }
   on(byId('reset-btn'), 'click', (e) => { e.preventDefault(); resetForm(); });
+  on(byId('age-copy-btn'), 'click', (e) => {
+    e.preventDefault();
+    const result = byId('result');
+    if (result) copyOrShareResult(`My age in Jehovah's eyes: ${result.textContent}`, 'age-result-status');
+  });
+  on(byId('age-share-btn'), 'click', (e) => {
+    e.preventDefault();
+    const result = byId('result');
+    if (result) copyOrShareResult(`My age in Jehovah's eyes: ${result.textContent}`, 'age-result-status', true);
+  });
   on(byId('home-age-btn'), 'click', (e) => { e.preventDefault(); switchCards('home-card', 'age-card'); });
   on(byId('home-bce-btn'), 'click', (e) => { e.preventDefault(); switchCards('home-card', 'bce-card'); });
   on(byId('home-about-btn'), 'click', (e) => { e.preventDefault(); switchCards('home-card', 'about-card'); });
@@ -678,6 +773,22 @@ window.addEventListener('DOMContentLoaded', () => {
     calculateYears(); 
   });
   on(byId('newDateBtn'), 'click', (e) => { e.preventDefault(); resetFormBCE(); });
+  on(byId('bce-copy-btn'), 'click', (e) => {
+    e.preventDefault();
+    const result = byId('resultBCE');
+    const ratio = byId('ratio');
+    if (result && ratio) {
+      copyOrShareResult(`${result.textContent} ${ratio.textContent}`, 'bce-result-status');
+    }
+  });
+  on(byId('bce-share-btn'), 'click', (e) => {
+    e.preventDefault();
+    const result = byId('resultBCE');
+    const ratio = byId('ratio');
+    if (result && ratio) {
+      copyOrShareResult(`${result.textContent} ${ratio.textContent}`, 'bce-result-status', true);
+    }
+  });
   on(byId('home-info-btn'), 'click', (e) => { 
     e.preventDefault(); 
     triggerHaptic('medium'); // Haptic feedback for modal open
@@ -756,6 +867,8 @@ window.addEventListener('DOMContentLoaded', () => {
   if (yearInputField) {
     yearInputField.addEventListener('input', () => {
       yearInputField.classList.remove('input-error');
+      setResultActionsVisible('bce-result-actions', false);
+      clearResultStatus('bce-result-status');
     });
   }
 

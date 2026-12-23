@@ -66,7 +66,7 @@ test('registers the service worker and creates the current cache', async ({ page
   });
 
   expect(result.scriptURL).toBe('http://127.0.0.1:8000/service-worker.js');
-  expect(result.cacheKeys).toContain('jvt-cache-v7');
+  expect(result.cacheKeys).toContain('jvt-cache-v10');
 });
 
 test('loads the cached app shell while offline', async ({ page, context }) => {
@@ -83,4 +83,40 @@ test('loads the cached app shell while offline', async ({ page, context }) => {
   await page.locator('#age').fill('41.656');
   await page.locator('#age-calc-btn').click();
   await expect(page.locator('#result')).toHaveText('1 hour 0 minutes', { timeout: 3_000 });
+});
+
+test('shows result actions and offline status', async ({ page, context }) => {
+  await waitForHome(page);
+  await context.grantPermissions(['clipboard-read', 'clipboard-write'], {
+    origin: 'http://127.0.0.1:8000'
+  });
+  await page.locator('#home-age-btn').click();
+  await page.locator('#age').fill('41.656');
+  await page.locator('#age-calc-btn').click();
+
+  await expect(page.locator('#age-result-actions')).toBeVisible();
+  await expect(page.locator('#age-copy-btn')).toBeVisible();
+  await expect(page.locator('#age-share-btn')).toBeVisible();
+  await page.locator('#age-copy-btn').click();
+  await expect(page.locator('#age-result-status')).toHaveText('Result copied to clipboard.');
+
+  await context.setOffline(true);
+  await expect(page.locator('#connection-status')).toBeVisible();
+  await context.setOffline(false);
+  await expect(page.locator('#connection-status')).toBeHidden();
+});
+
+test('uses clear modal close labels and dark-mode text colors', async ({ page }) => {
+  await waitForHome(page);
+  await page.locator('#home-info-btn').click();
+  await expect(page.locator('#modal-close-btn')).toHaveText('Close');
+  const beforeScroll = await page.locator('#modal-close-btn').boundingBox();
+  await page.locator('#infoModal .modal-card').evaluate((element) => {
+    element.scrollTop = element.scrollHeight;
+  });
+  const afterScroll = await page.locator('#modal-close-btn').boundingBox();
+  expect(afterScroll.y).toBeCloseTo(beforeScroll.y, 1);
+
+  await page.emulateMedia({ colorScheme: 'dark' });
+  await expect(page.locator('#home-card h2')).toHaveCSS('color', 'rgb(230, 238, 249)');
 });

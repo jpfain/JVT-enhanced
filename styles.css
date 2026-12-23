@@ -156,6 +156,46 @@
       justify-content: center;
     }
 
+    .result-actions {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 12px;
+    }
+
+    .result-actions button {
+      min-width: 0;
+      padding: 8px 14px;
+      font-size: 0.9rem;
+      background: #e5efff;
+      color: #1d4ed8;
+      box-shadow: none;
+    }
+
+    .result-status {
+      flex-basis: 100%;
+      min-height: 18px;
+      color: #4b5563;
+      font-size: 0.85rem;
+    }
+
+    .connection-status {
+      position: fixed;
+      top: 12px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 100000;
+      padding: 8px 14px;
+      border-radius: 999px;
+      background: #fff3cd;
+      color: #664d03;
+      box-shadow: 0 4px 14px rgba(2, 6, 23, 0.12);
+      font-size: 0.85rem;
+      white-space: nowrap;
+    }
+
     #label,
     #result {
       transition: opacity 300ms ease, transform 300ms ease;
@@ -314,7 +354,7 @@
   background: #fff;
   border-radius: 16px;
   /* Extra top padding so the Close button has its own space above the title */
-  padding: 40px 28px 28px;
+  padding: 14px 28px 28px;
   box-shadow: 0 8px 30px rgba(0, 0, 0, 0.2);
   transform: scale(0.9);
   transition: transform 0.25s ease;
@@ -355,8 +395,14 @@
   position: relative;
 }
 
-#infoModal .modal-card button,
-#articleModal1 .modal-card button {
+.modal-close-bar {
+  position: sticky;
+  top: 0;
+  z-index: 2;
+  height: 0;
+}
+
+.modal-close-bar button {
   position: absolute;
   top: 14px;
   right: 14px;
@@ -369,8 +415,7 @@
   cursor: pointer;
 }
 
-#infoModal .modal-card button:hover,
-#articleModal1 .modal-card button:hover {
+.modal-close-bar button:hover {
   background: #005fcc;
 }
 
@@ -389,9 +434,19 @@
     @media (prefers-color-scheme: dark) {
       body { background: linear-gradient(135deg, #101214, #171a1d); color: #e6eef9; }
       .card { background: #151718; padding-bottom: 38px; }
-      input { background: #1f2326; border: 1px solid #2b2f33; color: #e6eef9; }
+      input, select { background: #1f2326; border: 1px solid #2b2f33; color: #e6eef9; }
       #infoModal .modal-card { background: #171a1d; color: #e6eef9; }
       .footer-watermark { color: rgba(230,238,249,0.75); }
+      h2, #label, #result, .result-bce, .ratio, .result-label,
+      .result-note, .help-text, .home-privacy-note, .home-install-note,
+      .result-status { color: #e6eef9; }
+      #infoModal .modal-card h3,
+      #articleModal1 .modal-card h3,
+      #infoModal .modal-card h4,
+      #articleModal1 .modal-card h4,
+      #infoModal .modal-card p,
+      #articleModal1 .modal-card p { color: #e6eef9; }
+      .connection-status { background: #3d2e00; color: #ffe69c; }
     }
 
 /* Match BCE/CE Reset button with Age form styling */

@@ -1,9 +1,9 @@
-const CACHE_NAME = "jvt-cache-v7";
+const CACHE_NAME = "jvt-cache-v10";
 const CORE_ASSETS = [
   "./",
   "./index.html",
-  "./styles.css",
-  "./app.js",
+  "./styles.css?v=10",
+  "./app.js?v=10",
   "./manifest.json",
   "./icons/icon-192.png",
   "./icons/icon-512.png",
@@ -11,7 +11,15 @@ const CORE_ASSETS = [
 ];
 
 self.addEventListener("install", (event) => {
-  event.waitUntil(caches.open(CACHE_NAME).then((cache) => cache.addAll(CORE_ASSETS)));
+  event.waitUntil(
+    caches.open(CACHE_NAME).then(async (cache) => {
+      await Promise.all(CORE_ASSETS.map(async (asset) => {
+        const response = await fetch(asset, { cache: "reload" });
+        if (!response.ok) throw new Error(`Failed to cache ${asset}`);
+        await cache.put(asset, response);
+      }));
+    })
+  );
   self.skipWaiting();
 });
 
