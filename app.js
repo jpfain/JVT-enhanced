@@ -2,7 +2,7 @@
 'use strict';
 
 function computeJehovahAge(age) {
-  if (isNaN(age) || age < 0) return null;
+  if (typeof age !== 'number' || !Number.isFinite(age) || age < 0) return null;
   const totalHours = age / 41.656;
   let D = Math.floor(totalHours / 24);
   let H = Math.floor(totalHours % 24);
@@ -19,9 +19,11 @@ function computeJehovahAge(age) {
 }
 
 function computeBceCeDiff(year, era, currentYear) {
-  if (isNaN(year)) return null;
-  if (year < 1) return null;
-  const current = currentYear || new Date().getFullYear();
+  if (typeof year !== 'number' || !Number.isFinite(year) || year < 1) return null;
+  if (era !== 'BCE' && era !== 'CE') return null;
+  const current = typeof currentYear === 'number' && Number.isFinite(currentYear)
+    ? currentYear
+    : new Date().getFullYear();
   const numericYear = (era === "BCE") ? -year + 1 : year;
   const diff = current - numericYear;
   const absDiff = Math.abs(diff);
@@ -35,6 +37,26 @@ function computeBceCeDiff(year, era, currentYear) {
   parts.push(`${Math.floor(mins)} minute${Math.floor(mins)!==1?'s':''}`);
   const formatted = parts.length>1?parts.slice(0,-1).join(' ')+' and '+parts.slice(-1):parts[0];
   return { current, numericYear, diff, absDiff, daysJehovah, formatted };
+}
+
+function parseNumericInput(value, allowDecimals) {
+  const normalized = String(value).replace(/,/g, '').trim();
+  if (!normalized) {
+    return { valid: false, empty: true, value: null };
+  }
+
+  const pattern = allowDecimals
+    ? /^-?(?:\d+(?:\.\d*)?|\.\d+)$/
+    : /^-?\d+$/;
+  if (!pattern.test(normalized)) {
+    return { valid: false, empty: false, value: null };
+  }
+
+  const number = Number(normalized);
+  if (!Number.isFinite(number)) {
+    return { valid: false, empty: false, value: null };
+  }
+  return { valid: true, empty: false, value: number };
 }
 
 // Splash
@@ -91,15 +113,13 @@ function convert() {
   const err = document.getElementById('age-error');
   const calcBtn = document.getElementById('age-calc-btn');
   const resetBtn = document.getElementById('reset-btn');
-  const raw = ageInput.value.replace(/,/g, '');
-  const trimmed = raw.trim();
-  const age = parseFloat(raw);
+  const parsed = parseNumericInput(ageInput.value, true);
 
   // Set loading state
   setButtonLoading('age-calc-btn', true);
 
   // More specific validation messages
-  if (!trimmed) {
+  if (parsed.empty) {
     setButtonLoading('age-calc-btn', false);
     err.textContent = 'Please enter your age.';
     ageInput.setAttribute('aria-invalid', 'true');
@@ -107,7 +127,7 @@ function convert() {
     ageInput.focus();
     return;
   }
-  if (Number.isNaN(age)) {
+  if (!parsed.valid) {
     setButtonLoading('age-calc-btn', false);
     err.textContent = 'Please enter digits only (0–9).';
     ageInput.setAttribute('aria-invalid', 'true');
@@ -115,7 +135,7 @@ function convert() {
     ageInput.focus();
     return;
   }
-  if (age < 0) {
+  if (parsed.value < 0) {
     setButtonLoading('age-calc-btn', false);
     err.textContent = 'Age cannot be negative.';
     ageInput.setAttribute('aria-invalid', 'true');
@@ -124,7 +144,7 @@ function convert() {
     return;
   }
 
-  const result = computeJehovahAge(age);
+  const result = computeJehovahAge(parsed.value);
   if (!result) {
     setButtonLoading('age-calc-btn', false);
     err.textContent = 'Please enter a valid non-negative number.';
@@ -142,7 +162,7 @@ function convert() {
 
   if (!labelEl || !r) return;
 
-  labelEl.innerText = "Your age in Jehovah's eyes:";
+  labelEl.textContent = "Your age in Jehovah's eyes:";
   r.textContent = result.output;
 
   // Start from a faded, slightly lowered state
@@ -182,8 +202,8 @@ function resetForm() {
   const calcBtn = document.getElementById('age-calc-btn');
   const resetBtn = document.getElementById('reset-btn');
   if (ageInput) ageInput.value = '';
-  if (labelEl) labelEl.innerText = '';
-  if (resultEl) resultEl.innerText = '';
+  if (labelEl) labelEl.textContent = '';
+  if (resultEl) resultEl.textContent = '';
   if (resetBtn) resetBtn.style.display = 'none';
   if (calcBtn) calcBtn.style.display = 'inline-block';
 }
@@ -195,10 +215,10 @@ function switchCards(fromId, toId) {
   if (!from || !to || from === to) return;
   // Reset calculators when leaving their cards so they reopen in a fresh state
   if (fromId === 'age-card') {
-    try { resetForm(); } catch {}
+    resetForm();
   }
   if (fromId === 'bce-card') {
-    try { resetFormBCE(); } catch {}
+    resetFormBCE();
   }
   from.classList.remove('active');
   to.classList.add('active');
@@ -239,43 +259,57 @@ function openAge() {
 // BCE/CE Calculator
 function calculateYears() {
   const yearInput = document.getElementById('yearInput');
-  const yvRaw = yearInput.value, era = document.getElementById('eraInput').value;
-  const yv = yvRaw.replace(/,/g, '');
+  const era = document.getElementById('eraInput').value;
+  const parsed = parseNumericInput(yearInput.value, false);
   const resultEl = document.getElementById('resultBCE'), ratioEl = document.getElementById('ratio');
   const calcBtn = document.getElementById('calcBtn'), newDateBtn = document.getElementById('newDateBtn');
-  const year = parseInt(yv,10);
   
   // Set loading state
   setButtonLoading('calcBtn', true);
   
-  if (isNaN(year)) {
+  if (parsed.empty || !parsed.valid) {
     setButtonLoading('calcBtn', false);
     resultEl.textContent="Please enter a valid year.";
     ratioEl.textContent="";
-    if (yearInput) yearInput.classList.add('input-error');
+    yearInput.classList.add('input-error');
+    yearInput.setAttribute('aria-invalid', 'true');
+    yearInput.focus();
     return;
   }
+  const year = parsed.value;
   if (year < 1) {
     setButtonLoading('calcBtn', false);
     resultEl.textContent = `Please enter a year of 1 or greater for ${era}.`;
     ratioEl.textContent = "";
-    if (yearInput) yearInput.classList.add('input-error');
+    yearInput.classList.add('input-error');
+    yearInput.setAttribute('aria-invalid', 'true');
+    yearInput.focus();
     return;
   }
+  yearInput.classList.remove('input-error');
+  yearInput.removeAttribute('aria-invalid');
   const data = computeBceCeDiff(year, era);
   const current = data.current;
   const numericYear = data.numericYear;
   const diff = data.diff;
   const absDiff = data.absDiff;
-  if (diff >= 0) {
-    resultEl.innerHTML = `The year <strong>${year} ${era}</strong> was <strong>${diff.toLocaleString()}</strong> years ago (as of ${current} CE).`;
-  } else {
-    resultEl.innerHTML = `The year <strong>${year} ${era}</strong> is in <strong>${absDiff.toLocaleString()}</strong> years (as of ${current} CE).`;
-  }
+  const mainValue = diff >= 0 ? diff : absDiff;
+  const mainSuffix = diff >= 0
+    ? ` years ago (as of ${current} CE).`
+    : ` years (as of ${current} CE).`;
+  resultEl.replaceChildren(
+    document.createTextNode(diff >= 0 ? 'The year ' : 'The year '),
+    Object.assign(document.createElement('strong'), { textContent: `${year} ${era}` }),
+    document.createTextNode(diff >= 0 ? ' was ' : ' is in '),
+    Object.assign(document.createElement('strong'), { textContent: mainValue.toLocaleString() }),
+    document.createTextNode(mainSuffix)
+  );
   const formatted = data.formatted;
-  ratioEl.innerHTML = diff >= 0
-    ? `In Jehovah’s view, that’s <strong>${formatted}</strong>.`
-    : `In Jehovah’s view, that’s in <strong>${formatted}</strong>.`;
+  ratioEl.replaceChildren(
+    document.createTextNode(diff >= 0 ? 'In Jehovah’s view, that’s ' : 'In Jehovah’s view, that’s in '),
+    Object.assign(document.createElement('strong'), { textContent: formatted }),
+    document.createTextNode('.')
+  );
 
   const labelEl = document.querySelector('#bce-card .result-label');
 
@@ -323,6 +357,7 @@ function resetFormBCE() {
   // After reset, keep focus on the Enter date input for quick re-entry
   if (yearInput && typeof yearInput.focus === 'function') {
     yearInput.classList.remove('input-error');
+    yearInput.removeAttribute('aria-invalid');
     yearInput.focus();
   }
 }
@@ -347,6 +382,7 @@ function unlockScroll() {
 }
 function openModal() {
   const modal = document.getElementById('infoModal');
+  if (!modal) return;
   __lastFocused = document.activeElement;
   
   // Add lazy loading behavior like switchCards
@@ -387,6 +423,7 @@ function openModal() {
 }
 function closeModal() {
   const modal = document.getElementById('infoModal');
+  if (!modal) return;
   // Fade out before hiding (matching card timing)
   modal.style.opacity = '0';
   setTimeout(() => {
@@ -410,6 +447,8 @@ function openArticleModal1() {
   // Add lazy loading behavior like switchCards
   modal.style.opacity = '0';
   modal.classList.add('show');
+  const mainInfoModal = document.getElementById('infoModal');
+  if (mainInfoModal) mainInfoModal.setAttribute('aria-hidden', 'true');
   
   // Load article content if not already loaded
   loadArticleContent();
@@ -491,9 +530,7 @@ function closeArticleModal1() {
       // Re-apply background interaction prevention for main modal
       document.body.style.pointerEvents = 'none';
       mainInfoModal.style.pointerEvents = 'auto';
-    }
-    if (closeBtn && typeof closeBtn.focus === 'function') {
-      closeBtn.focus();
+      mainInfoModal.setAttribute('aria-hidden', 'false');
     }
     if (__lastFocused && typeof __lastFocused.focus === 'function') { __lastFocused.focus(); }
   }, 400);
@@ -557,7 +594,11 @@ document.addEventListener('touchend', (e) => {
 }, { passive: false });
 
 // Service Worker
-if ('serviceWorker' in navigator) navigator.serviceWorker.register('./service-worker.js').catch(()=>{});
+if ('serviceWorker' in navigator) {
+  navigator.serviceWorker.register('./service-worker.js').catch((error) => {
+    console.error('Service worker registration failed:', error);
+  });
+}
 
 // Wire events (no inline handlers)
 window.addEventListener('DOMContentLoaded', () => {
@@ -731,7 +772,11 @@ window.addEventListener('DOMContentLoaded', () => {
     if (!deferredPrompt) return;
     installBtn.classList.add('hidden');
     deferredPrompt.prompt();
-    try { await deferredPrompt.userChoice; } catch {}
+    try {
+      await deferredPrompt.userChoice;
+    } catch (error) {
+      console.error('Install prompt failed:', error);
+    }
     deferredPrompt = null;
   });
   window.addEventListener('appinstalled', () => {
@@ -742,7 +787,8 @@ window.addEventListener('DOMContentLoaded', () => {
 
 window.JVTTest = {
   computeJehovahAge,
-  computeBceCeDiff
+  computeBceCeDiff,
+  parseNumericInput
 };
 
 })();

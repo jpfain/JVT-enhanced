@@ -1,48 +1,33 @@
-# High‑impact upgrades for Jehovah’s View of Time
+# Jehovah’s View of Time — Enhanced
 
-- **Typography and spacing**
-  - Slightly increase line-height and refine spacing.
-  - Consider a professional UI font (e.g., Inter).
+A static PWA with age and BCE/CE date calculators.
 
-- **Visual hierarchy**
-  - Add helper text/labels near inputs.
-  - Emphasize primary vs. secondary buttons.
+## Development
 
-- **Buttons and focus**
-  - Consistent hover/focus styles with visible focus rings.
-  - Temporarily disable buttons during calculations.
+The canonical project files are at the repository root. Run a local static server:
 
-- **Micro‑interactions**
-  - Snappier transitions (≈200ms with easing).
-  - Small success animation when results show.
+```sh
+python3 -m http.server 8000
+```
 
-- **Accessibility**
-  - Add aria-live to result containers.
-  - Explicit labels for inputs; keep contrast AA+.
+Open `http://localhost:8000` for the app and `http://localhost:8000/tests.html` for the browser test runner.
 
-- **Validation UX**
-  - Inline error text (avoid alert) and keep focus in field.
+Install Node.js, then install the test dependency and run:
 
-- **Edge case hints**
-  - Note: “No year 0; 1 BCE is immediately before 1 CE.”
+```sh
+npm install
+npm run check
+npm test
+```
 
-- **Copy consistency**
-  - Standardize BCE/CE capitalization and phrasing.
+`npm test` starts a local static server and runs the Playwright browser suite.
 
-- **PWA/performance**
-  - Versioned cache name in service worker.
-  - Offline fallback page/message.
-  - Add a dedicated maskable icon later.
+## Project structure
 
-- **Meta/SEO and sharing**
-  - Meta description.
-  - Open Graph/Twitter tags (title, description, image).
-  - Favicon 16/32px.
-
-- **Code organization**
-  - Extract CSS/JS to separate files.
-  - Use addEventListener everywhere (no inline handlers).
-
-- **Optional**
-  - Install hint for Chrome/Edge (beforeinstallprompt).
-  - Privacy-friendly analytics (Plausible/Umami).
+- `index.html` — app markup
+- `app.js` — calculator, navigation, modal, and PWA behavior
+- `styles.css` — application styles
+- `service-worker.js` — offline caching
+- `manifest.json` — PWA metadata
+- `tests.html` / `tests.js` — browser tests
+- `icons/` — PWA and favicon assets

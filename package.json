@@ -1,0 +1,13 @@
+{
+  "name": "jvt-enhanced",
+  "version": "2.0.0",
+  "private": true,
+  "scripts": {
+    "check": "node --check app.js && node --check service-worker.js && node --check tests.js && node --check playwright.config.js && node --check tests/pwa.spec.js",
+    "test": "playwright test",
+    "test:browser": "python3 -m http.server 8000"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.57.0"
+  }
+}
