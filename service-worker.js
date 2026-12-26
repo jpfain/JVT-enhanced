@@ -2,6 +2,7 @@ const CACHE_NAME = "jvt-cache-v10";
 const CORE_ASSETS = [
   "./",
   "./index.html",
+  "./calculator.js?v=10",
   "./styles.css?v=10",
   "./app.js?v=10",
   "./manifest.json",

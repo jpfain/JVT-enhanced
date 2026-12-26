@@ -1,63 +1,12 @@
 (function(){
 'use strict';
 
-function computeJehovahAge(age) {
-  if (typeof age !== 'number' || !Number.isFinite(age) || age < 0) return null;
-  const totalHours = age / 41.656;
-  let D = Math.floor(totalHours / 24);
-  let H = Math.floor(totalHours % 24);
-  let M = Math.floor((totalHours * 60) % 60);
-  let S = Math.round((totalHours * 3600) % 60);
-  if (S === 60) { S = 0; M += 1; }
-  if (M === 60) { M = 0; H += 1; }
-  if (H === 24) { H = 0; D += 1; }
-  let output = '';
-  if (D > 0) output = `${D} day${D!==1?'s':''} ${H} hour${H!==1?'s':''}`;
-  else if (H > 0) output = `${H} hour${H!==1?'s':''} ${M} minute${M!==1?'s':''}`;
-  else output = `${M} minute${M!==1?'s':''} ${S} second${S!==1?'s':''}`;
-  return { D, H, M, S, output };
-}
-
-function computeBceCeDiff(year, era, currentYear) {
-  if (typeof year !== 'number' || !Number.isFinite(year) || year < 1) return null;
-  if (era !== 'BCE' && era !== 'CE') return null;
-  const current = typeof currentYear === 'number' && Number.isFinite(currentYear)
-    ? currentYear
-    : new Date().getFullYear();
-  const numericYear = (era === "BCE") ? -year + 1 : year;
-  const diff = current - numericYear;
-  const absDiff = Math.abs(diff);
-  const daysJehovah = absDiff / 1000;
-  const roundedDays = Math.floor(daysJehovah);
-  const hrs = (daysJehovah * 24) % 24;
-  const mins = (hrs % 1) * 60;
-  const parts = [];
-  if (roundedDays > 0) parts.push(`${roundedDays} day${roundedDays!==1?'s':''}`);
-  if (Math.floor(hrs) > 0) parts.push(`${Math.floor(hrs)} hour${Math.floor(hrs)!==1?'s':''}`);
-  parts.push(`${Math.floor(mins)} minute${Math.floor(mins)!==1?'s':''}`);
-  const formatted = parts.length>1?parts.slice(0,-1).join(' ')+' and '+parts.slice(-1):parts[0];
-  return { current, numericYear, diff, absDiff, daysJehovah, formatted };
-}
-
-function parseNumericInput(value, allowDecimals) {
-  const normalized = String(value).replace(/,/g, '').trim();
-  if (!normalized) {
-    return { valid: false, empty: true, value: null };
-  }
-
-  const pattern = allowDecimals
-    ? /^-?(?:\d+(?:\.\d*)?|\.\d+)$/
-    : /^-?\d+$/;
-  if (!pattern.test(normalized)) {
-    return { valid: false, empty: false, value: null };
-  }
-
-  const number = Number(normalized);
-  if (!Number.isFinite(number)) {
-    return { valid: false, empty: false, value: null };
-  }
-  return { valid: true, empty: false, value: number };
-}
+const {
+  computeJehovahAge,
+  computeBceCeDiff,
+  formatBceCeResult,
+  parseNumericInput
+} = window.JVTCalculator;
 
 function setResultActionsVisible(id, visible) {
   const actions = document.getElementById(id);
@@ -363,26 +312,18 @@ function calculateYears() {
   }
   yearInput.classList.remove('input-error');
   yearInput.removeAttribute('aria-invalid');
-  const data = computeBceCeDiff(year, era);
-  const current = data.current;
-  const numericYear = data.numericYear;
-  const diff = data.diff;
-  const absDiff = data.absDiff;
-  const mainValue = diff >= 0 ? diff : absDiff;
-  const mainSuffix = diff >= 0
-    ? ` years ago (as of ${current} CE).`
-    : ` years (as of ${current} CE).`;
+  const formattedResult = formatBceCeResult(year, era);
+  if (!formattedResult) return;
   resultEl.replaceChildren(
-    document.createTextNode(diff >= 0 ? 'The year ' : 'The year '),
+    document.createTextNode(formattedResult.mainPrefix),
     Object.assign(document.createElement('strong'), { textContent: `${year} ${era}` }),
-    document.createTextNode(diff >= 0 ? ' was ' : ' is in '),
-    Object.assign(document.createElement('strong'), { textContent: mainValue.toLocaleString() }),
-    document.createTextNode(mainSuffix)
+    document.createTextNode(formattedResult.mainMiddle),
+    Object.assign(document.createElement('strong'), { textContent: formattedResult.mainValue.toLocaleString() }),
+    document.createTextNode(formattedResult.mainSuffix)
   );
-  const formatted = data.formatted;
   ratioEl.replaceChildren(
-    document.createTextNode(diff >= 0 ? 'In Jehovah’s view, that’s ' : 'In Jehovah’s view, that’s in '),
-    Object.assign(document.createElement('strong'), { textContent: formatted }),
+    document.createTextNode(formattedResult.ratioPrefix),
+    Object.assign(document.createElement('strong'), { textContent: formattedResult.formatted }),
     document.createTextNode('.')
   );
   setResultActionsVisible('bce-result-actions', true);
@@ -901,6 +842,7 @@ window.addEventListener('DOMContentLoaded', () => {
 window.JVTTest = {
   computeJehovahAge,
   computeBceCeDiff,
+  formatBceCeResult,
   parseNumericInput
 };
 

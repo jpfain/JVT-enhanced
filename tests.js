@@ -40,5 +40,25 @@
   var diff2 = window.JVTTest.computeBceCeDiff(1, 'BCE', currentYear);
   assertEqual('1 BCE numeric year', diff2.numericYear, 0);
   assertEqual('Invalid BCE/CE era rejected', window.JVTTest.computeBceCeDiff(1, 'BC', currentYear), null);
+  assertEqual(
+    'Future CE year uses singular year',
+    window.JVTTest.formatBceCeResult(2027, 'CE', 2026).mainText,
+    'The year 2027 CE is in 1 year (as of 2026 CE).'
+  );
+  assertEqual(
+    'Past CE year uses plural years',
+    window.JVTTest.formatBceCeResult(2024, 'CE', 2026).mainText,
+    'The year 2024 CE was 2 years ago (as of 2026 CE).'
+  );
+  assertEqual(
+    'Past CE year uses singular year',
+    window.JVTTest.formatBceCeResult(2025, 'CE', 2026).mainText,
+    'The year 2025 CE was 1 year ago (as of 2026 CE).'
+  );
+  assertEqual(
+    'Future CE ratio uses exact wording',
+    window.JVTTest.formatBceCeResult(2027, 'CE', 2026).ratioText,
+    'In Jehovah’s view, that’s in 1 minute.'
+  );
 
 })();

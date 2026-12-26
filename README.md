@@ -25,6 +25,7 @@ npm test
 ## Project structure
 
 - `index.html` — app markup
+- `calculator.js` — pure age, date, formatting, and input-validation functions
 - `app.js` — calculator, navigation, modal, and PWA behavior
 - `styles.css` — application styles
 - `service-worker.js` — offline caching
