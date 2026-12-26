@@ -44,29 +44,31 @@
   <!-- Home Menu -->
   <div class="card active" id="home-card">
     <h2 tabindex="-1">Jehovah's View of Time</h2>
-    <p class="mt-8">Choose a tool below to explore time from Jehovah's perspective.</p>
-    <div class="mt-16">
+    <p class="home-intro">Explore time from Jehovah's perspective.</p>
+    <div class="home-section">
+      <p class="home-section-label">Calculate</p>
       <button class="nav-btn" id="home-age-btn"><span class="btn-icon">⏳</span><span>Your Age in Jehovah's Eyes</span></button>
-    </div>
-    <div class="mt-8">
       <button class="nav-btn" id="home-bce-btn"><span class="btn-icon">📅</span><span>BCE/CE years calculator</span></button>
     </div>
-    <div class="mt-8">
+    <div class="home-section">
+      <p class="home-section-label">Learn</p>
       <button class="nav-btn" id="home-info-btn"><span class="btn-icon">📖</span><span>Time Explained</span></button>
-    </div>
-    <div class="mt-8">
       <button class="nav-btn" id="home-about-btn"><span class="btn-icon">ℹ️</span><span>About this app</span></button>
     </div>
-    <p class="home-privacy-note mt-16">This app runs entirely in your browser. Your inputs are used only for these calculations and are not collected or stored on any server.</p>
-    <p class="home-install-note mt-8">To save this as an app on your iPhone home screen, open this site in Safari, tap the share icon, and choose <strong>Add to Home Screen</strong>.</p>
-    <div class="mt-8 home-share-section">
+    <div class="home-footer-actions">
       <button class="nav-btn nav-btn-secondary" id="home-share-btn"><span class="btn-icon">🔗</span><span>Share this app</span></button>
+      <button id="install-btn" class="nav-btn nav-btn-secondary hidden" aria-label="Install app"><span class="btn-icon">⬇️</span><span>Install App</span></button>
       <div id="home-share-status" class="home-share-status" aria-live="polite"></div>
     </div>
+    <p class="home-install-note">On iPhone? Open in Safari, tap Share, then choose <strong>Add to Home Screen</strong>.</p>
+    <p class="home-privacy-note">Everything runs on this device. Inputs are never collected or stored.</p>
   </div>
 
   <!-- Age Calculator -->
   <div class="card hidden start-opacity-0" id="age-card">
+    <div class="card-nav">
+      <button type="button" class="back-btn" id="age-top-home-btn">← Home</button>
+    </div>
     <h2 tabindex="-1">How old are you in Jehovah's eyes?</h2>
     <div class="input-wrapper">
       <input id="age" inputmode="decimal" pattern="[0-9,.]*" placeholder="Enter your age" step="0.01" min="0" aria-describedby="age-help age-error" aria-label="Age">
@@ -78,8 +80,8 @@
       <button id="age-calc-btn">Calculate</button>
       <button id="reset-btn">Reset</button>
     </div>
-    <div class="result-label" aria-hidden="true">Your Result</div>
-    <div id="output-area">
+    <div id="output-area" class="hidden">
+      <div class="result-label" aria-hidden="true">Your Result</div>
       <span id="label"></span>
       <div id="result" aria-live="polite"></div>
       <div id="age-result-actions" class="result-actions hidden">
@@ -96,6 +98,9 @@
 
   <!-- BCE / CE Calculator -->
   <div class="card hidden start-opacity-0" id="bce-card">
+  <div class="card-nav">
+    <button type="button" class="back-btn" id="bce-top-home-btn">← Home</button>
+  </div>
   <h2 tabindex="-1">BCE/CE Years Calculator</h2>
 
   <div class="input-row">
@@ -109,10 +114,13 @@
 >
       <button type="button" class="input-clear" id="year-clear" aria-label="Clear year input">×</button>
     </div>
-    <select id="eraInput" aria-label="Era">
-      <option value="BCE">BCE</option>
-      <option value="CE" selected>CE</option>
-    </select>
+    <fieldset class="era-toggle" aria-label="Era">
+      <legend class="sr-only">Era</legend>
+      <input type="radio" name="era" id="era-bce" value="BCE">
+      <label for="era-bce">BCE</label>
+      <input type="radio" name="era" id="era-ce" value="CE" checked>
+      <label for="era-ce">CE</label>
+    </fieldset>
   </div>
 
   <div class="mt-8">
@@ -144,21 +152,23 @@
     >Reset</button>
   </div>
 
-  <div class="result-label" aria-hidden="true">Date Result</div>
-  <div
-    id="resultBCE"
-    aria-live="polite"
-    class="result-bce"
-  ></div>
-  <div
-    id="ratio"
-    aria-live="polite"
-    class="ratio"
-  ></div>
-  <div id="bce-result-actions" class="result-actions hidden">
-    <button type="button" id="bce-copy-btn">Copy result</button>
-    <button type="button" id="bce-share-btn">Share result</button>
-    <div id="bce-result-status" class="result-status" aria-live="polite"></div>
+  <div id="bce-result-area" class="hidden">
+    <div class="result-label" aria-hidden="true">Date Result</div>
+    <div
+      id="resultBCE"
+      aria-live="polite"
+      class="result-bce"
+    ></div>
+    <div
+      id="ratio"
+      aria-live="polite"
+      class="ratio"
+    ></div>
+    <div id="bce-result-actions" class="result-actions hidden">
+      <button type="button" id="bce-copy-btn">Copy result</button>
+      <button type="button" id="bce-share-btn">Share result</button>
+      <div id="bce-result-status" class="result-status" aria-live="polite"></div>
+    </div>
   </div>
   <p class="result-note"><i>2 Peter 3:8 "...one day is with Jehovah as a thousand years and a thousand years as one day."</i></p>
   <div class="mt-16">
@@ -168,6 +178,9 @@
 
   <!-- About App -->
   <div class="card hidden start-opacity-0" id="about-card">
+    <div class="card-nav">
+      <button type="button" class="back-btn" id="about-top-home-btn">← Home</button>
+    </div>
     <h2 tabindex="-1">About This App</h2>
     <p>This app was created to provide simple tools that help you visualize time from Jehovah's perspective. The <strong>Age Calculator</strong> shows how old you are in Jehovah's eyes, and the <strong>BCE/CE Years calculator</strong> helps you see historical dates from his viewpoint.</p>
 
@@ -254,9 +267,6 @@
     Offline — calculations still work.
   </div>
   <div class="footer-watermark" id="footer-watermark">Jehovah’s View of Time · v2.0.0</div>
-
-  <!-- Optional Install button (shown on Chrome/Edge when eligible) -->
-  <button id="install-btn" class="nav-btn hidden" aria-label="Install app">Install App</button>
 
   <script src="calculator.js?v=10"></script>
   <script src="app.js?v=10"></script>

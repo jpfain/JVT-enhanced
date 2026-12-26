@@ -175,8 +175,10 @@ function convert() {
 
   const labelEl = document.getElementById('label');
   const r = document.getElementById('result');
+  const outputArea = document.getElementById('output-area');
 
   if (!labelEl || !r) return;
+  if (outputArea) outputArea.classList.remove('hidden');
 
   labelEl.textContent = "Your age in Jehovah's eyes:";
   r.textContent = result.output;
@@ -208,24 +210,24 @@ function convert() {
     triggerSuccessGlow('result');
   }, 1500);
   
-  // Clear loading state and show reset button
+  // Clear loading state and offer a clear calculate-again action
   setButtonLoading('age-calc-btn', false);
-  if (resetBtn) resetBtn.style.display = 'inline-block';
-  if (calcBtn) calcBtn.style.display = 'none';
+  if (resetBtn) resetBtn.textContent = 'Calculate another';
 }
 function resetForm() {
   const ageInput = document.getElementById('age');
   const labelEl = document.getElementById('label');
   const resultEl = document.getElementById('result');
-  const calcBtn = document.getElementById('age-calc-btn');
   const resetBtn = document.getElementById('reset-btn');
+  const outputArea = document.getElementById('output-area');
   if (ageInput) ageInput.value = '';
   if (labelEl) labelEl.textContent = '';
   if (resultEl) resultEl.textContent = '';
   setResultActionsVisible('age-result-actions', false);
   clearResultStatus('age-result-status');
-  if (resetBtn) resetBtn.style.display = 'none';
-  if (calcBtn) calcBtn.style.display = 'inline-block';
+  if (outputArea) outputArea.classList.add('hidden');
+  if (resetBtn) resetBtn.textContent = 'Reset';
+  if (ageInput) ageInput.focus();
 }
 
 // Generic card switching
@@ -279,10 +281,12 @@ function openAge() {
 // BCE/CE Calculator
 function calculateYears() {
   const yearInput = document.getElementById('yearInput');
-  const era = document.getElementById('eraInput').value;
+  const eraInput = document.querySelector('input[name="era"]:checked');
+  const era = eraInput ? eraInput.value : 'CE';
   const parsed = parseNumericInput(yearInput.value, false);
   const resultEl = document.getElementById('resultBCE'), ratioEl = document.getElementById('ratio');
-  const calcBtn = document.getElementById('calcBtn'), newDateBtn = document.getElementById('newDateBtn');
+  const newDateBtn = document.getElementById('newDateBtn');
+  const resultArea = document.getElementById('bce-result-area');
   
   // Set loading state
   setButtonLoading('calcBtn', true);
@@ -291,11 +295,14 @@ function calculateYears() {
     setButtonLoading('calcBtn', false);
     resultEl.textContent="Please enter a valid year.";
     ratioEl.textContent="";
+    resultEl.style.opacity='1';
+    resultEl.style.transform='translateY(0)';
     yearInput.classList.add('input-error');
     yearInput.setAttribute('aria-invalid', 'true');
     yearInput.focus();
     setResultActionsVisible('bce-result-actions', false);
     clearResultStatus('bce-result-status');
+    if (resultArea) resultArea.classList.remove('hidden');
     return;
   }
   const year = parsed.value;
@@ -303,17 +310,21 @@ function calculateYears() {
     setButtonLoading('calcBtn', false);
     resultEl.textContent = `Please enter a year of 1 or greater for ${era}.`;
     ratioEl.textContent = "";
+    resultEl.style.opacity='1';
+    resultEl.style.transform='translateY(0)';
     yearInput.classList.add('input-error');
     yearInput.setAttribute('aria-invalid', 'true');
     yearInput.focus();
     setResultActionsVisible('bce-result-actions', false);
     clearResultStatus('bce-result-status');
+    if (resultArea) resultArea.classList.remove('hidden');
     return;
   }
   yearInput.classList.remove('input-error');
   yearInput.removeAttribute('aria-invalid');
   const formattedResult = formatBceCeResult(year, era);
   if (!formattedResult) return;
+  if (resultArea) resultArea.classList.remove('hidden');
   resultEl.replaceChildren(
     document.createTextNode(formattedResult.mainPrefix),
     Object.assign(document.createElement('strong'), { textContent: `${year} ${era}` }),
@@ -359,9 +370,9 @@ function calculateYears() {
     triggerSuccessGlow('ratio');
   },1850);
   
-  // Clear loading state and show reset button
+  // Clear loading state and offer a clear calculate-again action
   setButtonLoading('calcBtn', false);
-  calcBtn.style.display='none'; newDateBtn.style.display='inline-block';
+  if (newDateBtn) newDateBtn.textContent = 'Calculate another';
 }
 function resetFormBCE() {
   const yearInput = document.getElementById('yearInput');
@@ -371,9 +382,13 @@ function resetFormBCE() {
   setResultActionsVisible('bce-result-actions', false);
   clearResultStatus('bce-result-status');
   const preset = document.getElementById('presetYears');
+  const resultArea = document.getElementById('bce-result-area');
+  const newDateBtn = document.getElementById('newDateBtn');
+  const ceInput = document.querySelector('input[name="era"][value="CE"]');
   if (preset) preset.selectedIndex = 0;
-  document.getElementById('calcBtn').style.display='inline-block';
-  document.getElementById('newDateBtn').style.display='none';
+  if (ceInput) ceInput.checked = true;
+  if (resultArea) resultArea.classList.add('hidden');
+  if (newDateBtn) newDateBtn.textContent = 'Reset';
   // After reset, keep focus on the Enter date input for quick re-entry
   if (yearInput && typeof yearInput.focus === 'function') {
     yearInput.classList.remove('input-error');
@@ -599,7 +614,9 @@ function loadArticleContent() {
 try {
   document.getElementById('age').addEventListener('keydown', (e) => { if (e.key === 'Enter') convert(); });
   document.getElementById('yearInput').addEventListener('keydown', (e) => { if (e.key === 'Enter') calculateYears(); });
-  document.getElementById('eraInput').addEventListener('keydown', (e) => { if (e.key === 'Enter') calculateYears(); });
+  document.querySelectorAll('input[name="era"]').forEach((radio) => {
+    radio.addEventListener('keydown', (e) => { if (e.key === 'Enter') calculateYears(); });
+  });
   document.getElementById('yearInput').addEventListener('input', (e) => { e.target.value = e.target.value.replace(/,/g, ''); });
 } catch {}
 
@@ -706,7 +723,10 @@ window.addEventListener('DOMContentLoaded', () => {
   on(byId('home-bce-btn'), 'click', (e) => { e.preventDefault(); switchCards('home-card', 'bce-card'); });
   on(byId('home-about-btn'), 'click', (e) => { e.preventDefault(); switchCards('home-card', 'about-card'); });
   on(byId('age-home-btn'), 'click', (e) => { e.preventDefault(); switchCards('age-card', 'home-card'); });
+  on(byId('age-top-home-btn'), 'click', (e) => { e.preventDefault(); switchCards('age-card', 'home-card'); });
   on(byId('bce-home-btn'), 'click', (e) => { e.preventDefault(); switchCards('bce-card', 'home-card'); });
+  on(byId('bce-top-home-btn'), 'click', (e) => { e.preventDefault(); switchCards('bce-card', 'home-card'); });
+  on(byId('about-top-home-btn'), 'click', (e) => { e.preventDefault(); switchCards('about-card', 'home-card'); });
   on(byId('about-home-btn'), 'click', (e) => { e.preventDefault(); switchCards('about-card', 'home-card'); });
   on(byId('calcBtn'), 'click', (e) => { 
     e.preventDefault(); 
@@ -795,9 +815,9 @@ window.addEventListener('DOMContentLoaded', () => {
       const selected = select.options[select.selectedIndex];
       const era = selected.getAttribute('data-era') || 'CE';
       const yearInput = byId('yearInput');
-      const eraInput = byId('eraInput');
+      const eraInput = document.querySelector(`input[name="era"][value="${era}"]`);
       if (yearInput) yearInput.value = value;
-      if (eraInput) eraInput.value = era;
+      if (eraInput) eraInput.checked = true;
       // Immediately perform the calculation so the user sees a result
       calculateYears();
     });
