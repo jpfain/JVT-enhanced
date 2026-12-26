@@ -61,4 +61,22 @@
     'In Jehovah’s view, that’s in 1 minute.'
   );
 
+  var timelineStart = window.JVTTest.computeTimelinePosition(4026, 'BCE');
+  assertEqual('Timeline starts at 4026 BCE', timelineStart.position, 0);
+  assertEqual('Timeline start is in range', timelineStart.inRange, true);
+
+  var timelineEnd = window.JVTTest.computeTimelinePosition(2975, 'CE');
+  assertEqual('Timeline ends at 2975 CE', timelineEnd.position, 7);
+  assertEqual('Timeline end is in range', timelineEnd.inRange, true);
+
+  var timelineNowYear = new Date().getFullYear();
+  var timelineNow = window.JVTTest.computeTimelinePosition(timelineNowYear, 'CE');
+  var expectedTimelinePosition = Math.round(((timelineNowYear + 4025) / 7000 * 7) * 100) / 100;
+  var expectedTimelinePercent = Math.round(((timelineNowYear + 4025) / 7000) * 100 * 100) / 100;
+  assertEqual('Current year timeline position', Math.round(timelineNow.position * 100) / 100, expectedTimelinePosition);
+  assertEqual('Current year timeline percent', Math.round(timelineNow.percent * 100) / 100, expectedTimelinePercent);
+
+  var timelineBefore = window.JVTTest.computeTimelinePosition(4027, 'BCE');
+  assertEqual('Timeline before range is flagged', timelineBefore.beforeRange, true);
+
 })();

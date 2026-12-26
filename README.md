@@ -1,6 +1,6 @@
 # Jehovah’s View of Time — Enhanced
 
-A static PWA with age and BCE/CE date calculators.
+A static PWA with age and BCE/CE date calculators plus an interactive 7-Day Timeline.
 
 ## Development
 

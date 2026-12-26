@@ -5,6 +5,7 @@ const {
   computeJehovahAge,
   computeBceCeDiff,
   formatBceCeResult,
+  computeTimelinePosition,
   parseNumericInput
 } = window.JVTCalculator;
 
@@ -12,6 +13,109 @@ function setResultActionsVisible(id, visible) {
   const actions = document.getElementById(id);
   if (!actions) return;
   actions.classList.toggle('hidden', !visible);
+}
+
+function timelineError(message) {
+  const error = document.getElementById('timeline-error');
+  const yearInput = document.getElementById('timeline-year');
+  if (error) error.textContent = message;
+  if (yearInput) {
+    yearInput.setAttribute('aria-invalid', 'true');
+    yearInput.classList.add('input-error');
+    yearInput.focus();
+  }
+}
+
+function clearTimelineError() {
+  const error = document.getElementById('timeline-error');
+  const yearInput = document.getElementById('timeline-year');
+  if (error) error.textContent = '';
+  if (yearInput) {
+    yearInput.removeAttribute('aria-invalid');
+    yearInput.classList.remove('input-error');
+  }
+}
+
+function setTimelineMarker(markerId, position) {
+  const marker = document.getElementById(markerId);
+  if (!marker) return;
+  marker.style.left = `${position}%`;
+}
+
+function updateTimeline(year, era) {
+  const timeline = computeTimelinePosition(year, era);
+  if (!timeline) {
+    timelineError('Please enter a valid year.');
+    return;
+  }
+
+  clearTimelineError();
+  setTimelineMarker('timeline-selected-marker', timeline.percent);
+
+  const currentYear = new Date().getFullYear();
+  const currentTimeline = computeTimelinePosition(currentYear, 'CE');
+  if (currentTimeline) {
+    setTimelineMarker('timeline-current-marker', currentTimeline.percent);
+    const currentSummary = document.getElementById('timeline-current-summary');
+    if (currentSummary) {
+      currentSummary.textContent = `Now: ${currentYear} CE · Day ${currentTimeline.position.toFixed(2)} of 7`;
+    }
+  }
+
+  const selectedDate = document.getElementById('timeline-selected-date');
+  const positionEl = document.getElementById('timeline-position');
+  const humanResult = document.getElementById('timeline-human-result');
+  const result = formatBceCeResult(year, era);
+
+  if (selectedDate) selectedDate.textContent = `${year} ${era}`;
+  if (positionEl) {
+    if (timeline.beforeRange) {
+      positionEl.textContent = 'Before the 7-day span · marker at the start';
+    } else if (timeline.afterRange) {
+      positionEl.textContent = 'After the 7-day span · marker at the end';
+    } else {
+      positionEl.textContent = `Day ${timeline.position.toFixed(2)} of 7`;
+    }
+  }
+  if (humanResult && result) {
+    humanResult.textContent = `${result.mainText} ${result.ratioText}`;
+  }
+
+  const selectedMarker = document.getElementById('timeline-selected-marker');
+  if (selectedMarker) {
+    selectedMarker.setAttribute('aria-label', `Selected date ${year} ${era}`);
+  }
+  setResultActionsVisible('timeline-result-actions', true);
+  clearResultStatus('timeline-result-status');
+}
+
+function calculateTimeline() {
+  const yearInput = document.getElementById('timeline-year');
+  const eraInput = document.querySelector('input[name="timeline-era"]:checked');
+  const era = eraInput ? eraInput.value : 'CE';
+  const parsed = parseNumericInput(yearInput ? yearInput.value : '', false);
+
+  if (parsed.empty || !parsed.valid) {
+    timelineError('Please enter a valid year.');
+    return;
+  }
+  if (parsed.value < 1) {
+    timelineError('Please enter a year of 1 or greater.');
+    return;
+  }
+
+  updateTimeline(parsed.value, era);
+}
+
+function resetTimeline() {
+  const preset = document.getElementById('timeline-preset');
+  const yearInput = document.getElementById('timeline-year');
+  const bceInput = document.querySelector('input[name="timeline-era"][value="BCE"]');
+  if (preset) preset.value = '4026';
+  if (yearInput) yearInput.value = '';
+  if (bceInput) bceInput.checked = true;
+  clearTimelineError();
+  updateTimeline(4026, 'BCE');
 }
 
 function clearResultStatus(id) {
@@ -247,6 +351,9 @@ function switchCards(fromId, toId) {
   }
   if (fromId === 'bce-card') {
     resetFormBCE();
+  }
+  if (fromId === 'timeline-card') {
+    resetTimeline();
   }
   from.classList.remove('active');
   to.classList.add('active');
@@ -728,11 +835,14 @@ window.addEventListener('DOMContentLoaded', () => {
   });
   on(byId('home-age-btn'), 'click', (e) => { e.preventDefault(); switchCards('home-card', 'age-card'); });
   on(byId('home-bce-btn'), 'click', (e) => { e.preventDefault(); switchCards('home-card', 'bce-card'); });
+  on(byId('home-timeline-btn'), 'click', (e) => { e.preventDefault(); switchCards('home-card', 'timeline-card'); });
   on(byId('home-about-btn'), 'click', (e) => { e.preventDefault(); switchCards('home-card', 'about-card'); });
   on(byId('age-home-btn'), 'click', (e) => { e.preventDefault(); switchCards('age-card', 'home-card'); });
   on(byId('age-top-home-btn'), 'click', (e) => { e.preventDefault(); switchCards('age-card', 'home-card'); });
   on(byId('bce-home-btn'), 'click', (e) => { e.preventDefault(); switchCards('bce-card', 'home-card'); });
   on(byId('bce-top-home-btn'), 'click', (e) => { e.preventDefault(); switchCards('bce-card', 'home-card'); });
+  on(byId('timeline-home-btn'), 'click', (e) => { e.preventDefault(); switchCards('timeline-card', 'home-card'); });
+  on(byId('timeline-top-home-btn'), 'click', (e) => { e.preventDefault(); switchCards('timeline-card', 'home-card'); });
   on(byId('about-top-home-btn'), 'click', (e) => { e.preventDefault(); switchCards('about-card', 'home-card'); });
   on(byId('about-home-btn'), 'click', (e) => { e.preventDefault(); switchCards('about-card', 'home-card'); });
   on(byId('calcBtn'), 'click', (e) => { 
@@ -755,6 +865,32 @@ window.addEventListener('DOMContentLoaded', () => {
     const ratio = byId('ratio');
     if (result && ratio) {
       copyOrShareResult(`${result.textContent} ${ratio.textContent}`, 'bce-result-status', true);
+    }
+  });
+  on(byId('timeline-calc-btn'), 'click', (e) => {
+    e.preventDefault();
+    calculateTimeline();
+  });
+  on(byId('timeline-reset-btn'), 'click', (e) => {
+    e.preventDefault();
+    resetTimeline();
+  });
+  on(byId('timeline-copy-btn'), 'click', (e) => {
+    e.preventDefault();
+    const selectedDate = byId('timeline-selected-date');
+    const position = byId('timeline-position');
+    const humanResult = byId('timeline-human-result');
+    if (selectedDate && position && humanResult) {
+      copyOrShareResult(`${selectedDate.textContent} — ${position.textContent}. ${humanResult.textContent}`, 'timeline-result-status');
+    }
+  });
+  on(byId('timeline-share-btn'), 'click', (e) => {
+    e.preventDefault();
+    const selectedDate = byId('timeline-selected-date');
+    const position = byId('timeline-position');
+    const humanResult = byId('timeline-human-result');
+    if (selectedDate && position && humanResult) {
+      copyOrShareResult(`${selectedDate.textContent} — ${position.textContent}. ${humanResult.textContent}`, 'timeline-result-status', true);
     }
   });
   on(byId('home-info-btn'), 'click', (e) => { 
@@ -830,6 +966,41 @@ window.addEventListener('DOMContentLoaded', () => {
     });
   }
 
+  const timelinePreset = byId('timeline-preset');
+  if (timelinePreset) {
+    timelinePreset.addEventListener('change', (e) => {
+      const select = e.target;
+      const selected = select.options[select.selectedIndex];
+      const value = Number(select.value);
+      const era = selected.getAttribute('data-era') || 'CE';
+      if (Number.isFinite(value)) updateTimeline(value, era);
+    });
+  }
+
+  const timelineYear = byId('timeline-year');
+  if (timelineYear) {
+    timelineYear.addEventListener('input', () => {
+      clearTimelineError();
+      timelineYear.value = timelineYear.value.replace(/,/g, '');
+    });
+    timelineYear.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter') calculateTimeline();
+    });
+  }
+
+  const timelineClear = byId('timeline-year-clear');
+  on(timelineClear, 'click', (e) => {
+    e.preventDefault();
+    e.stopPropagation();
+    if (timelineYear) {
+      timelineYear.value = '';
+      timelineYear.focus();
+      clearTimelineError();
+    }
+  });
+
+  resetTimeline();
+
   // Clear BCE/CE input error state on change
   const yearInputField = byId('yearInput');
   if (yearInputField) {
@@ -871,6 +1042,7 @@ window.JVTTest = {
   computeJehovahAge,
   computeBceCeDiff,
   formatBceCeResult,
+  computeTimelinePosition,
   parseNumericInput
 };
 

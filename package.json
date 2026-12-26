@@ -1,6 +1,6 @@
 {
   "name": "jvt-enhanced",
-  "version": "2.0.0",
+  "version": "2.1.0",
   "private": true,
   "scripts": {
     "check": "node --check calculator.js && node --check app.js && node --check service-worker.js && node --check tests.js && node --check playwright.config.js && node --check tests/pwa.spec.js",

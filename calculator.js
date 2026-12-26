@@ -66,6 +66,33 @@ function formatBceCeResult(year, era, currentYear) {
   };
 }
 
+function computeTimelinePosition(year, era) {
+  if (typeof year !== 'number' || !Number.isFinite(year) || year < 1) return null;
+  if (era !== 'BCE' && era !== 'CE') return null;
+
+  const startNumericYear = -4025;
+  const endNumericYear = 2975;
+  const timelineYears = endNumericYear - startNumericYear;
+  const numericYear = era === 'BCE' ? -year + 1 : year;
+  const elapsedYears = numericYear - startNumericYear;
+  const position = (elapsedYears / timelineYears) * 7;
+  const clampedPosition = Math.max(0, Math.min(7, position));
+
+  return {
+    startNumericYear,
+    endNumericYear,
+    timelineYears,
+    numericYear,
+    elapsedYears,
+    position,
+    clampedPosition,
+    percent: (clampedPosition / 7) * 100,
+    inRange: position >= 0 && position <= 7,
+    beforeRange: position < 0,
+    afterRange: position > 7
+  };
+}
+
 function parseNumericInput(value, allowDecimals) {
   const normalized = String(value).replace(/,/g, '').trim();
   if (!normalized) {
@@ -90,6 +117,7 @@ global.JVTCalculator = {
   computeJehovahAge,
   computeBceCeDiff,
   formatBceCeResult,
+  computeTimelinePosition,
   parseNumericInput
 };
 
