@@ -39,20 +39,6 @@ test('calculates a valid BCE/CE year', async ({ page }) => {
   await expect(page.locator('#yearInput')).not.toHaveAttribute('aria-invalid', 'true');
 });
 
-test('places a preset date on the 7-day timeline', async ({ page }) => {
-  await waitForHome(page);
-  await page.locator('#home-timeline-btn').click();
-
-  await expect(page.locator('#timeline-card')).toBeVisible();
-  await expect(page.locator('#timeline-selected-date')).toHaveText('4026 BCE');
-  await expect(page.locator('#timeline-position')).toHaveText('Day 0.00 of 7');
-
-  await page.locator('#timeline-preset').selectOption('1914');
-  await expect(page.locator('#timeline-selected-date')).toHaveText('1914 CE');
-  await expect(page.locator('#timeline-position')).toContainText('Day');
-  await expect(page.locator('#timeline-human-result')).toContainText('1914 CE');
-});
-
 test('returns from the article modal to the main modal', async ({ page }) => {
   await waitForHome(page);
   await page.locator('#home-info-btn').click();
@@ -80,7 +66,7 @@ test('registers the service worker and creates the current cache', async ({ page
   });
 
   expect(result.scriptURL).toBe('http://127.0.0.1:8000/service-worker.js');
-  expect(result.cacheKeys).toContain('jvt-cache-v14');
+  expect(result.cacheKeys).toContain('jvt-cache-v12');
 });
 
 test('loads the cached app shell while offline', async ({ page, context }) => {

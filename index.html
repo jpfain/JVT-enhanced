@@ -30,8 +30,8 @@
   <link rel="icon" sizes="512x512" href="icons/icon-512.png">
   <link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png">
   <link rel="icon" type="image/png" sizes="16x16" href="icons/favicon-16.png">
-  <link rel="preload" href="styles.css?v=13" as="style" onload="this.rel='stylesheet'">
-  <link rel="stylesheet" href="styles.css?v=13">
+  <link rel="preload" href="styles.css?v=12" as="style" onload="this.rel='stylesheet'">
+  <link rel="stylesheet" href="styles.css?v=12">
 </head>
 
 <body>
@@ -54,10 +54,6 @@
       <p class="home-section-label">Learn</p>
       <button class="nav-btn" id="home-info-btn"><span class="btn-icon">📖</span><span>Time Explained</span></button>
       <button class="nav-btn" id="home-about-btn"><span class="btn-icon">ℹ️</span><span>About this app</span></button>
-    </div>
-    <div class="home-section">
-      <p class="home-section-label">Explore</p>
-      <button class="nav-btn" id="home-timeline-btn"><span class="btn-icon">🗓️</span><span>7-Day Timeline</span></button>
     </div>
     <div class="home-footer-actions">
       <button class="nav-btn nav-btn-secondary" id="home-share-btn"><span class="btn-icon">🔗</span><span>Share this app</span></button>
@@ -180,94 +176,6 @@
   </div>
 </div>
 
-  <!-- 7-Day Timeline -->
-  <div class="card hidden start-opacity-0" id="timeline-card">
-    <div class="card-nav">
-      <button type="button" class="back-btn" id="timeline-top-home-btn">← Home</button>
-    </div>
-    <h2 tabindex="-1">The 7-Day Timeline</h2>
-    <p class="timeline-intro">See how human history fits into the seven “days” represented by 1,000 years each.</p>
-
-    <div class="timeline-visual" role="img" aria-label="A seven-day timeline from 4026 BCE to 2975 CE">
-      <div class="timeline-day-labels" aria-hidden="true">
-        <span>Day 0</span>
-        <span>Day 1</span>
-        <span>Day 2</span>
-        <span>Day 3</span>
-        <span>Day 4</span>
-        <span>Day 5</span>
-        <span>Day 6</span>
-        <span>Day 7</span>
-      </div>
-      <div class="timeline-track">
-        <span class="timeline-day-segment"></span>
-        <span class="timeline-day-segment"></span>
-        <span class="timeline-day-segment"></span>
-        <span class="timeline-day-segment"></span>
-        <span class="timeline-day-segment"></span>
-        <span class="timeline-day-segment"></span>
-        <span class="timeline-day-segment"></span>
-        <span id="timeline-current-marker" class="timeline-marker timeline-marker-current" aria-hidden="true"><span>Now</span></span>
-        <span id="timeline-selected-marker" class="timeline-marker timeline-marker-selected" aria-label="Selected date"><span>Selected</span></span>
-      </div>
-      <div class="timeline-date-labels" aria-hidden="true">
-        <span>4026 BCE</span>
-        <span>2975 CE</span>
-      </div>
-    </div>
-
-    <div id="timeline-current-summary" class="timeline-current-summary" aria-live="polite"></div>
-    <div class="timeline-details" aria-live="polite">
-      <div id="timeline-selected-date" class="timeline-selected-date"></div>
-      <div id="timeline-position" class="timeline-position"></div>
-      <div id="timeline-human-result" class="timeline-human-result"></div>
-    </div>
-
-    <div class="timeline-controls">
-      <label for="timeline-preset" class="help-text">Choose a common date:</label>
-      <select id="timeline-preset">
-        <option value="4026" data-era="BCE">4026 BCE — Creation of Adam</option>
-        <option value="2370" data-era="BCE">2370 BCE — Flood begins</option>
-        <option value="1943" data-era="BCE">1943 BCE — Abrahamic covenant</option>
-        <option value="1513" data-era="BCE">1513 BCE — Exodus</option>
-        <option value="607" data-era="BCE">607 BCE — Desolation of Judah</option>
-        <option value="29" data-era="CE">29 CE — Jesus’ baptism</option>
-        <option value="1914" data-era="CE">1914 CE — Jesus enthroned</option>
-      </select>
-
-      <label for="timeline-year" class="help-text">Or enter another year:</label>
-      <div class="input-row">
-        <div class="input-wrapper">
-          <input id="timeline-year" inputmode="numeric" pattern="[0-9]*" placeholder="Enter year" aria-describedby="timeline-error">
-          <button type="button" class="input-clear" id="timeline-year-clear" aria-label="Clear timeline year">×</button>
-        </div>
-        <fieldset class="era-toggle" aria-label="Timeline era">
-          <legend class="sr-only">Era</legend>
-          <input type="radio" name="timeline-era" id="timeline-era-bce" value="BCE" checked>
-          <label for="timeline-era-bce">BCE</label>
-          <input type="radio" name="timeline-era" id="timeline-era-ce" value="CE">
-          <label for="timeline-era-ce">CE</label>
-        </fieldset>
-      </div>
-      <div id="timeline-error" class="age-error" aria-live="polite"></div>
-      <div class="timeline-button-row">
-        <button id="timeline-calc-btn">Place on timeline</button>
-        <button id="timeline-reset-btn">Reset</button>
-      </div>
-    </div>
-
-    <div id="timeline-result-actions" class="result-actions hidden">
-      <button type="button" id="timeline-copy-btn">Copy result</button>
-      <button type="button" id="timeline-share-btn">Share result</button>
-      <div id="timeline-result-status" class="result-status" aria-live="polite"></div>
-    </div>
-
-    <p class="result-note"><i>“One day is with Jehovah as a thousand years and a thousand years as one day.” — 2 Peter 3:8</i></p>
-    <div class="mt-16">
-      <button class="nav-btn" id="timeline-home-btn">Return to Home Screen</button>
-    </div>
-  </div>
-
   <!-- About App -->
   <div class="card hidden start-opacity-0" id="about-card">
     <div class="card-nav">
@@ -278,7 +186,7 @@
 
     <p class="mt-8">All calculations run entirely on your device; no personal data is collected or stored. You can explore, reflect, and share these tools with others as a simple, enjoyable aid for Bible study.</p>
 
-    <p class="mt-8"><strong>What's new:</strong> v2.1.0 — Added an interactive 7-Day Timeline that places historical dates within the 1,000-years-per-day perspective.</p>
+    <p class="mt-8"><strong>What's new:</strong> v2.0.0 — Enhanced modal focus management, improved text styling consistency, added haptic feedback for mobile devices, refined layouts and navigation workflows, polished visual styling, and optimized performance with lazy loading.</p>
 
     <div class="mt-16">
       <button class="nav-btn" id="about-home-btn">Return to Home Screen</button>
@@ -358,9 +266,9 @@
   <div id="connection-status" class="connection-status hidden" role="status" aria-live="polite">
     Offline — calculations still work.
   </div>
-  <div class="footer-watermark" id="footer-watermark">Jehovah’s View of Time · v2.1.0</div>
+  <div class="footer-watermark" id="footer-watermark">Jehovah’s View of Time · v2.0.0</div>
 
-  <script src="calculator.js?v=13"></script>
-  <script src="app.js?v=13"></script>
+  <script src="calculator.js?v=12"></script>
+  <script src="app.js?v=12"></script>
 </body>
 </html>
