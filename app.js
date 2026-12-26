@@ -220,14 +220,20 @@ function resetForm() {
   const resultEl = document.getElementById('result');
   const resetBtn = document.getElementById('reset-btn');
   const outputArea = document.getElementById('output-area');
+  const errorEl = document.getElementById('age-error');
   if (ageInput) ageInput.value = '';
+  if (errorEl) errorEl.textContent = '';
   if (labelEl) labelEl.textContent = '';
   if (resultEl) resultEl.textContent = '';
   setResultActionsVisible('age-result-actions', false);
   clearResultStatus('age-result-status');
   if (outputArea) outputArea.classList.add('hidden');
   if (resetBtn) resetBtn.textContent = 'Reset';
-  if (ageInput) ageInput.focus();
+  if (ageInput) {
+    ageInput.classList.remove('input-error');
+    ageInput.removeAttribute('aria-invalid');
+    ageInput.focus();
+  }
 }
 
 // Generic card switching
@@ -677,6 +683,7 @@ window.addEventListener('DOMContentLoaded', () => {
         yearInput.focus();
         // Clear any error state
         yearInput.classList.remove('input-error');
+        yearInput.removeAttribute('aria-invalid');
       }
     });
   }
@@ -828,6 +835,7 @@ window.addEventListener('DOMContentLoaded', () => {
   if (yearInputField) {
     yearInputField.addEventListener('input', () => {
       yearInputField.classList.remove('input-error');
+      yearInputField.removeAttribute('aria-invalid');
       setResultActionsVisible('bce-result-actions', false);
       clearResultStatus('bce-result-status');
     });

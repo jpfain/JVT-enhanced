@@ -1,10 +1,10 @@
-const CACHE_NAME = "jvt-cache-v10";
+const CACHE_NAME = "jvt-cache-v12";
 const CORE_ASSETS = [
   "./",
   "./index.html",
-  "./calculator.js?v=10",
-  "./styles.css?v=10",
-  "./app.js?v=10",
+  "./calculator.js?v=12",
+  "./styles.css?v=12",
+  "./app.js?v=12",
   "./manifest.json",
   "./icons/icon-192.png",
   "./icons/icon-512.png",

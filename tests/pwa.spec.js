@@ -66,7 +66,7 @@ test('registers the service worker and creates the current cache', async ({ page
   });
 
   expect(result.scriptURL).toBe('http://127.0.0.1:8000/service-worker.js');
-  expect(result.cacheKeys).toContain('jvt-cache-v10');
+  expect(result.cacheKeys).toContain('jvt-cache-v12');
 });
 
 test('loads the cached app shell while offline', async ({ page, context }) => {
